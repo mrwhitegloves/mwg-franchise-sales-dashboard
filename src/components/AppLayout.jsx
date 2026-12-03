@@ -19,6 +19,7 @@ import { useLogoutMutation } from "@/app/api";
 import { loggedOut, selectScope, selectUser } from "@/app/authSlice";
 import { ROLE_LABEL } from "@/lib/stages";
 import { cn } from "@/lib/utils";
+import { isEmbedded } from "@/lib/config";
 
 const initials = (n = "") => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
@@ -57,7 +58,8 @@ export function AppLayout() {
   }, [navigate]);
 
   // This device's push subscription belongs to whoever is signed in
-  useEffect(() => { if (user?._id) refreshSubscription(); }, [user?._id]);
+  const embedded = isEmbedded();
+  useEffect(() => { if (user?._id && !embedded) refreshSubscription(); }, [user?._id, embedded]);
 
   const signOut = async () => {
     await forgetSubscription();   // a shared device must not keep getting the previous person's alerts
@@ -65,6 +67,16 @@ export function AppLayout() {
     dispatch(loggedOut());
     navigate("/login", { replace: true });
   };
+
+  // Inside the admin dashboard: only the page (the admin has its own menu and header)
+  if (embedded) {
+    return (
+      <div className="min-h-screen bg-muted/20 p-3 md:p-4">
+        <Outlet />
+        <AssistantDrawer open={aiOpen} onOpenChange={setAiOpen} />
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider>

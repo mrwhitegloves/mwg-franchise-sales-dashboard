@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { useChangeStatusMutation, useMetaQuery, useSetLeadTagsMutation, useTagsQuery } from "@/app/api";
 import { errorText } from "@/lib/format";
-import { stageClass } from "@/lib/stages";
+import { stageClass, colorClass } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 
 const CHIP = "inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[11px] font-medium";
@@ -19,14 +19,16 @@ export function IntentBadge({ label }) {
 }
 
 export function TagChips({ tags = [], onRemove, max = 0 }) {
+  const { data } = useTagsQuery(undefined, { skip: !tags?.length });   // colours of the tag catalog (set in admin Settings)
   if (!tags?.length) return null;
+  const colorOf = (name) => (data?.tags || []).find((t) => t.name === name)?.color;
   const shown = max ? tags.slice(0, max) : tags;
   return (
     <>
       {shown.map((t) => (
-        <span key={t} className={cn(CHIP, "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-800")}>
+        <span key={t} className={cn(CHIP, colorOf(t) ? colorClass(colorOf(t)) : "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-800")}>
           <span className="font-normal opacity-70">Tag:</span>{t}
-          {onRemove && <button type="button" onClick={(e) => { e.stopPropagation(); onRemove(t); }} className="-mr-0.5 rounded hover:bg-fuchsia-200" aria-label={`Remove tag ${t}`}><X className="h-3 w-3" /></button>}
+          {onRemove && <button type="button" onClick={(e) => { e.stopPropagation(); onRemove(t); }} className="-mr-0.5 rounded hover:bg-black/10" aria-label={`Remove tag ${t}`}><X className="h-3 w-3" /></button>}
         </span>
       ))}
       {max > 0 && tags.length > max && <span className="text-[11px] text-muted-foreground" title={tags.slice(max).join(", ")}>+{tags.length - max}</span>}

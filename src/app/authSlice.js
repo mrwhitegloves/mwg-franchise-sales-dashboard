@@ -1,9 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { TOKEN_KEY } from "@/lib/config";
+import { TOKEN_KEY, EMBED_TOKEN_KEY } from "@/lib/config";
 
 const readToken = () => {
-  try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
+  try { return sessionStorage.getItem(EMBED_TOKEN_KEY) || localStorage.getItem(TOKEN_KEY); } catch { return null; }
 };
+const embedded = () => { try { return !!sessionStorage.getItem(EMBED_TOKEN_KEY); } catch { return false; } };
 
 const authSlice = createSlice({
   name: "auth",
@@ -12,7 +13,7 @@ const authSlice = createSlice({
     loggedIn(state, { payload }) {
       state.token = payload.token;
       state.user = payload.user;
-      try { localStorage.setItem(TOKEN_KEY, payload.token); } catch { /* private mode */ }
+      try { if (payload.embed) sessionStorage.setItem(EMBED_TOKEN_KEY, payload.token); else localStorage.setItem(TOKEN_KEY, payload.token); } catch { /* private mode */ }
     },
     sessionLoaded(state, { payload }) {
       state.user = payload.user;
@@ -22,7 +23,7 @@ const authSlice = createSlice({
     },
     loggedOut(state) {
       state.token = null; state.user = null; state.scope = null; state.permissions = null; state.team = [];
-      try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+      try { if (embedded()) sessionStorage.removeItem(EMBED_TOKEN_KEY); else localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
     },
   },
 });

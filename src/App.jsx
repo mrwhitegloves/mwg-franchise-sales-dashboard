@@ -7,6 +7,7 @@ import { AppLayout } from "@/components/AppLayout";
 import { RoleRoute } from "@/components/RoleRoute";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import LoginPage from "@/features/auth/LoginPage";
+import EmbedEntry from "@/features/auth/EmbedEntry";
 
 // Route-level code splitting (§79: fast first load)
 const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
@@ -47,6 +48,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={token ? <Navigate to="/" replace /> : <LoginPage />} />
+      {/* The admin dashboard shows a franchise lead's screen in a frame (AO6) */}
+      <Route path="/embed" element={<EmbedEntry />} />
       <Route element={<Protected><AppLayout /></Protected>}>
         <Route index element={<Lazy><DashboardPage /></Lazy>} />
         <Route path="leads" element={<Lazy><LeadsPage key="my" mode="my" /></Lazy>} />

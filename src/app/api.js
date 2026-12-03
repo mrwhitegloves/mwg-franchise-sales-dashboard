@@ -1,5 +1,6 @@
 // Franchise Sales API endpoints (backend2 /api/franchise-sales/*)
 import { baseApi } from "./baseApi";
+import { rememberStages } from "@/lib/stages";
 
 const LIST_TAGS = ["Leads", "Counts", "Dashboard", "Unassigned", "Team"];
 // A KYC change also shows on the lead's "KYC & onboarding" tab, payments and revenue
@@ -11,7 +12,7 @@ export const salesApi = baseApi.injectEndpoints({
     login: b.mutation({ query: (body) => ({ url: "/auth/login", method: "POST", body }) }),
     me: b.query({ query: () => "/auth/me", providesTags: ["Me"] }),
     logout: b.mutation({ query: () => ({ url: "/auth/logout", method: "POST" }) }),
-    meta: b.query({ query: () => "/meta", providesTags: ["Meta"], keepUnusedDataFor: 3600 }),
+    meta: b.query({ query: () => "/meta", providesTags: ["Meta"], keepUnusedDataFor: 3600, transformResponse: (r) => { rememberStages(r?.stages); return r; } }),
 
     // ── workspace ─────────────────────────────────────────
     dashboard: b.query({ query: (view = "my") => ({ url: "/dashboard", params: { view } }), providesTags: ["Dashboard"] }),

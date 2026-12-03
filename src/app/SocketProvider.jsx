@@ -85,6 +85,9 @@ export function SocketProvider({ children }) {
       });
     });
     socket.on("lead_insights_updated", () => refresh(["Insights"]));
+    // Stage names / colours or tags changed in the admin dashboard Settings
+    socket.on("lead_stages_changed", () => refresh(["Meta", "Leads", "Lead", "Counts"]));
+    socket.on("lead_tags_changed", () => refresh(["Tags", "Leads", "Lead"]));
     // FS07 §29: the AI handed a franchise chat to its owner
     socket.on("wa_handoff", (p = {}) => {
       refresh(["Conversations", "Insights", "Leads", "Dashboard", ...(p.sessionId ? [{ type: "Conversation", id: p.sessionId }] : [])]);
