@@ -11,6 +11,15 @@ import { loggedOut, selectToken } from "./authSlice";
 
 import { SocketContext } from "./socketContext";
 
+// AO11: why the session ended (force_logout reason / SESSION_ENDED:<reason>)
+const endedText = (reason) => ({
+  password_changed: "Your password was changed. Please sign in with the new password.",
+  deleted: "Your account was removed. Please contact your admin.",
+  deactivated: "Your account was deactivated by an admin.",
+  suspended: "Your access was changed by an admin. Please sign in again.",
+  access_changed: "Your access was changed by an admin. Please sign in again.",
+}[reason] || "Session ended. Please sign in again.");
+
 export function SocketProvider({ children }) {
   const token = useSelector(selectToken);
   const dispatch = useDispatch();
@@ -38,7 +47,10 @@ export function SocketProvider({ children }) {
     socket.on("disconnect", () => { wasDown = true; setState({ socket, status: "reconnecting" }); });
     socket.on("connect_error", (err) => {
       setState({ socket, status: "reconnecting" });
-      if (/suspended|not active|no franchise sales access/i.test(err?.message || "")) {
+      if (/^SESSION_ENDED/.test(err?.message || "")) {   // AO11: password changed / deleted / deactivated
+        toast.error(endedText(err.message.split(":")[1]));
+        dispatch(loggedOut());
+      } else if (/suspended|not active|no franchise sales access/i.test(err?.message || "")) {
         toast.error(err.message);
         dispatch(loggedOut());
       }
@@ -106,7 +118,7 @@ export function SocketProvider({ children }) {
       });
     });
     socket.on("force_logout", ({ reason } = {}) => {
-      toast.error(reason === "deactivated" || reason === "suspended" ? "Your access was changed by an admin. Please sign in again." : "Session ended. Please sign in again.");
+      toast.error(endedText(reason));
       dispatch(loggedOut());
     });
 
